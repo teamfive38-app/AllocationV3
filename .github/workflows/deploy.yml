@@ -1,0 +1,44 @@
+# Compile le site et l'envoie sur l'hébergement OVH à chaque push sur main.
+# Secrets requis (Settings → Secrets and variables → Actions → Secrets) :
+#   FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# Variables facultatives (même écran, onglet Variables) :
+#   FTP_SERVER_DIR  dossier distant, défaut www/AllocationV3/
+#   FTP_PROTOCOL    ftps (défaut) ou ftp si l'hébergement refuse FTPS
+
+name: Déploiement OVH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ovh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Envoi FTP vers OVH
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ vars.FTP_SERVER_DIR || 'www/AllocationV3/' }}
