@@ -6,6 +6,7 @@ Successeur de la V2 (https://teamfive38.ovh/AllocationV2/).
 
 ## Nouveautés par rapport à la V2
 
+- **Démarrage pas à pas** : au premier lancement, importer une sauvegarde JSON (V2 ou V3) ou créer ses comptes (nom + type), saisir les montants, puis valider les cibles.
 - **Sauvegarde automatique** dans le navigateur (localStorage, clé `allocation-v3:state`). Les montants ne sont plus perdus au rechargement.
 - **Refonte visuelle** : barres de composition réel / cible, graphe divergent dans le plan d'action, mode sombre automatique, affichage mobile.
 - **Simulation recalculée à la volée** (plus de bouton « Relancer »), infobulle par année sur le graphique.
@@ -50,11 +51,11 @@ Pousser ce fichier de workflow demande un token GitHub avec les droits `repo` **
 
 ```
 src/
-  lib/constants.ts     classes d'actifs, comptes par défaut, proxies justETF, corrélations
+  lib/constants.ts     classes d'actifs, types de comptes, proxies justETF, corrélations
   lib/montecarlo.ts    moteur de simulation (identique à la V2, même graine)
   lib/storage.ts       sauvegarde locale, import/export, migration V2
   hooks/usePortfolio.ts état et calculs dérivés
-  components/          un composant par onglet
+  components/          un composant par onglet, plus Onboarding.tsx (assistant de démarrage)
   styles.css           tokens OKLCH (clair/sombre) et mise en page
 ```
 

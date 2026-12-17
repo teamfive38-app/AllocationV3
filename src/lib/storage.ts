@@ -1,7 +1,6 @@
 import {
   ACCOUNT_TYPES,
   ASSETS,
-  DEFAULT_BROKERS,
   DEFAULT_TARGETS,
   DEFAULT_TOLERANCE,
   DEFAULT_YEARS,
@@ -21,16 +20,19 @@ export interface PortfolioState {
   /** null = la simulation part du patrimoine réel. */
   simAmountOverride: number | null
   savedAt: string | null
+  /** false tant que l'assistant de démarrage n'a pas été terminé. */
+  onboarded: boolean
 }
 
 export const defaultState = (): PortfolioState => ({
-  brokers: structuredClone(DEFAULT_BROKERS),
+  brokers: [],
   targets: { ...DEFAULT_TARGETS },
   pilotedOverride: null,
   tolerance: DEFAULT_TOLERANCE,
   simYears: DEFAULT_YEARS,
   simAmountOverride: null,
   savedAt: null,
+  onboarded: false,
 })
 
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -88,7 +90,19 @@ export function parseImport(json: unknown): PortfolioState {
     tolerance: isNum(tol) && tol >= 0 ? tol : DEFAULT_TOLERANCE,
     simYears: isNum(d.simYears) ? Math.min(30, Math.max(1, Math.round(d.simYears))) : DEFAULT_YEARS,
     simAmountOverride: isNum(d.simAmountOverride) ? d.simAmountOverride : null,
+    onboarded: true,
   }
+}
+
+/** Lit un fichier d'export choisi par l'utilisateur (V2 ou V3). */
+export async function importFile(file: File): Promise<PortfolioState> {
+  let json: unknown
+  try {
+    json = JSON.parse(await file.text())
+  } catch {
+    throw new Error('Fichier illisible : JSON invalide.')
+  }
+  return parseImport(json)
 }
 
 export function loadState(): PortfolioState {
@@ -96,7 +110,12 @@ export function loadState(): PortfolioState {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return defaultState()
     const parsed = JSON.parse(raw)
-    return { ...parseImport({ ...parsed, version: 3 }), savedAt: parsed.savedAt ?? null }
+    return {
+      ...parseImport({ ...parsed, version: 3 }),
+      savedAt: parsed.savedAt ?? null,
+      // Les sauvegardes antérieures à l'assistant viennent d'un usage réel.
+      onboarded: parsed.onboarded !== false,
+    }
   } catch {
     return defaultState()
   }
@@ -117,4 +136,5 @@ export const exportPayload = (state: PortfolioState) => ({
   exportedAt: new Date().toISOString(),
   ...state,
   savedAt: undefined,
+  onboarded: undefined,
 })

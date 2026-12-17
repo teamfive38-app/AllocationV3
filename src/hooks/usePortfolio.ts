@@ -73,10 +73,10 @@ export function usePortfolio() {
     setState((s) => ({ ...s, brokers: s.brokers.map((b) => (b.id === id ? { ...b, ...patch } : b)) }))
   }, [])
 
-  const addBroker = useCallback(() => {
+  const addBroker = useCallback((init?: { name: string; type: AccountType }) => {
     setState((s) => {
       const id = s.brokers.reduce((m, b) => Math.max(m, b.id), 0) + 1
-      const nb: Broker = { id, name: `Nouveau compte ${id}`, type: 'Autre', assets: emptyAssets() }
+      const nb: Broker = { id, name: init?.name ?? `Nouveau compte ${id}`, type: init?.type ?? 'Autre', assets: emptyAssets() }
       return { ...s, brokers: [...s.brokers, nb] }
     })
   }, [])

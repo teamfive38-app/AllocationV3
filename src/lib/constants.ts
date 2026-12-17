@@ -23,6 +23,16 @@ export const ASSET_LABELS: Record<Asset, string> = {
 export const ACCOUNT_TYPES = ['CTO', 'PEA', 'PEE', 'PER', 'AV', 'LIVRET', 'Autre'] as const
 export type AccountType = (typeof ACCOUNT_TYPES)[number]
 
+export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
+  CTO: 'Compte-titres (CTO)',
+  PEA: 'PEA',
+  PEE: 'Épargne salariale (PEE)',
+  PER: 'Épargne retraite (PER)',
+  AV: 'Assurance vie',
+  LIVRET: 'Livret',
+  Autre: 'Autre',
+}
+
 export interface Broker {
   id: number
   name: string
@@ -32,25 +42,6 @@ export interface Broker {
 
 export const emptyAssets = (): AssetMap =>
   Object.fromEntries(ASSETS.map((a) => [a, 0])) as AssetMap
-
-const broker = (id: number, name: string, type: AccountType): Broker => ({
-  id,
-  name,
-  type,
-  assets: emptyAssets(),
-})
-
-export const DEFAULT_BROKERS: Broker[] = [
-  broker(1, 'Scalable', 'CTO'),
-  broker(2, 'CM PEA', 'PEA'),
-  broker(3, 'PER', 'PER'),
-  broker(4, 'Livret Retraite', 'LIVRET'),
-  broker(5, 'Assurance Vie CM', 'AV'),
-  broker(6, 'Assurance Vie (Autre)', 'AV'),
-  broker(7, 'PEE SG BD', 'PEE'),
-  broker(8, 'PEE SG Patheon', 'PEE'),
-  broker(9, 'Boursorama', 'CTO'),
-]
 
 export const DEFAULT_TARGETS: AssetMap = {
   'Action US': 35,

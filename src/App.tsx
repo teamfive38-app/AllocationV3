@@ -7,6 +7,7 @@ import { PortfolioEditor } from './components/PortfolioEditor'
 import { Optimization } from './components/Optimization'
 import { Simulation } from './components/Simulation'
 import { Config } from './components/Config'
+import { Onboarding } from './components/Onboarding'
 
 const TABS = [
   { id: 'summary', label: 'Vue d’ensemble', icon: ChartPie },
@@ -41,6 +42,12 @@ export default function App() {
   return (
     <div className="app">
       <Header portfolio={portfolio} />
+      {!portfolio.state.onboarded ? (
+        <main className="content">
+          <Onboarding portfolio={portfolio} onDone={() => go('summary')} />
+        </main>
+      ) : (
+        <>
       <nav className="tabs" aria-label="Sections">
         <div className="tabs-inner">
           {TABS.map(({ id, label, icon: Icon }) => (
@@ -64,6 +71,8 @@ export default function App() {
         {tab === 'simulation' && <Simulation portfolio={portfolio} />}
         {tab === 'config' && <Config portfolio={portfolio} />}
       </main>
+        </>
+      )}
       <footer className="footer">
         Données enregistrées uniquement dans ce navigateur. Outil indicatif, non contractuel, qui ne constitue pas un conseil en investissement.
       </footer>

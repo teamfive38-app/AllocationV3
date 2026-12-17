@@ -3,7 +3,7 @@ import { Download, Plus, Trash2, Upload } from 'lucide-react'
 import type { Portfolio } from '../hooks/usePortfolio'
 import { ACCOUNT_TYPES, ASSETS, ASSET_LABELS, type AccountType, type Broker } from '../lib/constants'
 import { formatEur } from '../lib/format'
-import { exportPayload, parseImport } from '../lib/storage'
+import { exportPayload, importFile } from '../lib/storage'
 import { AmountInput, Panel, assetVar, balanceOf } from './ui'
 
 type Notice = { tone: 'info' | 'error'; text: string; undo?: { broker: Broker; index: number } }
@@ -54,11 +54,11 @@ export function PortfolioEditor({ portfolio }: { portfolio: Portfolio }) {
     e.target.value = ''
     if (!file) return
     try {
-      const next = parseImport(JSON.parse(await file.text()))
+      const next = await importFile(file)
       replaceAll(next)
       setNotice({ tone: 'info', text: `Import réussi : ${file.name} (${next.brokers.length} comptes).` })
     } catch (err) {
-      setNotice({ tone: 'error', text: err instanceof SyntaxError ? 'Fichier illisible : JSON invalide.' : (err as Error).message })
+      setNotice({ tone: 'error', text: (err as Error).message })
     }
   }
 
@@ -79,7 +79,7 @@ export function PortfolioEditor({ portfolio }: { portfolio: Portfolio }) {
           <button type="button" className="btn btn-quiet" onClick={onExport}>
             <Download size={16} aria-hidden="true" /> Exporter
           </button>
-          <button type="button" className="btn btn-primary" onClick={addBroker}>
+          <button type="button" className="btn btn-primary" onClick={() => addBroker()}>
             <Plus size={16} aria-hidden="true" /> Ajouter un compte
           </button>
           <input ref={fileRef} type="file" accept="application/json,.json" onChange={onImport} hidden />
