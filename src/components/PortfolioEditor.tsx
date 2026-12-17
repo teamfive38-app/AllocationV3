@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { Download, Plus, Trash2, Upload } from 'lucide-react'
+import { CircleCheck, Download, Plus, RotateCcw, Settings2, Trash2, TriangleAlert, Upload } from 'lucide-react'
 import type { Portfolio } from '../hooks/usePortfolio'
 import { ACCOUNT_TYPES, ASSETS, ASSET_LABELS, type AccountType, type Broker } from '../lib/constants'
-import { formatEur } from '../lib/format'
+import { formatEur, formatSignedEur } from '../lib/format'
 import { exportPayload, importFile } from '../lib/storage'
 import { AmountInput, Panel, assetVar, balanceOf } from './ui'
 
@@ -19,11 +19,17 @@ const downloadBlob = (blob: Blob, filename: string) => {
   URL.revokeObjectURL(url)
 }
 
-export function PortfolioEditor({ portfolio }: { portfolio: Portfolio }) {
-  const { state, rows, total, piloted, setAmount, setBroker, addBroker, removeBroker, restoreBroker, replaceAll } = portfolio
+export function PortfolioEditor({ portfolio, onSettings }: { portfolio: Portfolio; onSettings: () => void }) {
+  const { state, rows, total, piloted, targetSum, update, setAmount, setBroker, addBroker, removeBroker, restoreBroker, replaceAll } = portfolio
   const [notice, setNotice] = useState<Notice | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const rowByAsset = Object.fromEntries(rows.map((r) => [r.asset, r]))
+  // Total objectif = somme des objectifs par classe (base pilotée × cibles).
+  const objectiveTotal = rows.reduce((s, r) => s + r.target, 0)
+  const gap = total - objectiveTotal
+  const balanced = Math.abs(gap) < 0.5
+  const pilotedAdjusted = state.pilotedOverride !== null && Math.abs(piloted - total) >= 0.5
+  const targetsOff = Math.abs(targetSum - 100) > 0.001
 
   const onExport = async () => {
     const filename = `portfolio-2026-v3-${new Date().toISOString().slice(0, 10)}.json`
@@ -203,12 +209,54 @@ export function PortfolioEditor({ portfolio }: { portfolio: Portfolio }) {
                   {formatEur(rowByAsset[a].target)}
                 </td>
               ))}
-              <td className="r num muted">{formatEur(piloted)}</td>
+              <td className={`r num ${balanced ? 'muted' : 'tone-over'}`}>{formatEur(objectiveTotal)}</td>
               <td />
             </tr>
           </tfoot>
         </table>
       </div>
+      {state.brokers.length > 0 ? (
+        <div className={`balance-check ${balanced ? 'is-ok' : 'is-warn'}`} role="status">
+          <p className="balance-check-head">
+            {balanced ? <CircleCheck size={18} aria-hidden="true" /> : <TriangleAlert size={18} aria-hidden="true" />}
+            {balanced ? (
+              <span>
+                Total réel et total objectif sont égaux : <strong className="num">{formatEur(total)}</strong>
+              </span>
+            ) : (
+              <span>
+                Le total réel ({formatEur(total)}) ne correspond pas au total objectif ({formatEur(objectiveTotal)}) : écart de{' '}
+                <strong className="num">{formatSignedEur(gap)}</strong>.
+              </span>
+            )}
+          </p>
+          {!balanced ? (
+            <ul className="balance-check-causes">
+              {pilotedAdjusted ? (
+                <li>
+                  <span>
+                    La base pilotée est fixée à {formatEur(piloted)} au lieu de suivre le patrimoine réel (
+                    {piloted > total ? `apport prévu de ${formatEur(piloted - total)}` : `retrait prévu de ${formatEur(total - piloted)}`}).
+                  </span>
+                  <button type="button" className="btn btn-quiet" onClick={() => update({ pilotedOverride: null })}>
+                    <RotateCcw size={16} aria-hidden="true" /> Aligner sur le réel
+                  </button>
+                </li>
+              ) : null}
+              {targetsOff ? (
+                <li>
+                  <span>
+                    Les cibles d’allocation totalisent {targetSum.toLocaleString('fr-FR')} % au lieu de 100 %.
+                  </span>
+                  <button type="button" className="btn btn-quiet" onClick={onSettings}>
+                    <Settings2 size={16} aria-hidden="true" /> Corriger les cibles
+                  </button>
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       {state.brokers.length === 0 ? (
         <p className="inline-empty">Aucun compte. Ajoutez-en un ou importez un export de la V2 ou de la V3.</p>
       ) : null}

@@ -893,6 +893,49 @@ td:last-child {
   padding-right: 4px;
 }
 
+.balance-check {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+.balance-check.is-ok {
+  background: var(--under-soft);
+  color: var(--under);
+}
+.balance-check.is-warn {
+  background: var(--warn-soft);
+  color: var(--ink);
+}
+.balance-check-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 560;
+}
+.balance-check-head svg {
+  flex: none;
+}
+.balance-check.is-warn .balance-check-head svg {
+  color: var(--warn);
+}
+.balance-check-causes {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0 0 0 26px;
+  list-style: none;
+}
+.balance-check-causes li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  color: var(--ink-2);
+}
+
 /* ───────── Plan d'action ───────── */
 .plan-summary {
   display: flex;

@@ -66,7 +66,7 @@ export default function App() {
       </nav>
       <main className="content" key={tab}>
         {tab === 'summary' && <Overview portfolio={portfolio} onEdit={() => go('portfolio')} onPlan={() => go('optim')} />}
-        {tab === 'portfolio' && <PortfolioEditor portfolio={portfolio} />}
+        {tab === 'portfolio' && <PortfolioEditor portfolio={portfolio} onSettings={() => go('config')} />}
         {tab === 'optim' && <Optimization portfolio={portfolio} onEdit={() => go('portfolio')} />}
         {tab === 'simulation' && <Simulation portfolio={portfolio} />}
         {tab === 'config' && <Config portfolio={portfolio} />}
